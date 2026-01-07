@@ -1,4 +1,6 @@
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class RecetaMedica {
@@ -11,7 +13,7 @@ public class RecetaMedica {
         this.fechaHora = fechaHora;
         this.paciente = paciente;
         this.medico = medico;
-        this.medicamentos = medicamentos;
+        this.medicamentos = new ArrayList<>(medicamentos);
     }
 
     public void agregarMedicamento(String medicamento) {
@@ -43,10 +45,10 @@ public class RecetaMedica {
     }
 
     public List<String> getMedicamentos() {
-        return medicamentos;
+        return Collections.unmodifiableList(medicamentos);
     }
 
-    public void setMedicamentos(List<String> medicamentos) {
-        this.medicamentos = medicamentos;
+    public void reemplazarMedicamentos(List<String> medicamentos) {
+        this.medicamentos = new ArrayList<>(medicamentos);
     }
 }

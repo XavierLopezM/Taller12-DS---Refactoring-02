@@ -1,7 +1,13 @@
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.function.Function;
 
 public class SistemaAtencionMedico {
+    private static final int SENIOR_AGE = 65;
+    private static final double SENIOR_DISCOUNT_RATE = 0.25;
+    private static final double NO_DISCOUNT = 0.0;
+
     private List<Paciente> pacientes;
     private List<Medico> medicos;
     private List<ServicioMedico> serviciosMedicos;
@@ -10,6 +16,18 @@ public class SistemaAtencionMedico {
         this.pacientes = new ArrayList<>();
         this.medicos = new ArrayList<>();
         this.serviciosMedicos = new ArrayList<>();
+    }
+
+    public List<Paciente> getPacientes() {
+        return Collections.unmodifiableList(pacientes);
+    }
+
+    public List<Medico> getMedicos() {
+        return Collections.unmodifiableList(medicos);
+    }
+
+    public List<ServicioMedico> getServiciosMedicos() {
+        return Collections.unmodifiableList(serviciosMedicos);
     }
 
     public void agregarPaciente(Paciente paciente) {
@@ -24,43 +42,48 @@ public class SistemaAtencionMedico {
         serviciosMedicos.add(servicioMedico);
     }
 
-    public void agendarConsulta(Paciente paciente, Consulta consulta){
-        double costoConsulta = consulta.getServicioMedico().getCosto();
+    public void agendarConsulta(Paciente paciente, Consulta consulta) {
+        double costoBase = consulta.getServicioMedico().getCosto();
         int edadPaciente = paciente.getEdad();
-        costoConsulta = calcularValorFinalConsulta(costoConsulta,edadPaciente);
-        System.out.println("Se han cobrado "+ costoConsulta+ " dolares de su tarjeta de credito");
-        paciente.historialMedico.getConsultas().add(consulta); //Hacer esto es incorrecto
+
+        double costoFinal = calcularValorFinalConsulta(costoBase, edadPaciente);
+        System.out.println("Se han cobrado " + costoFinal + " dolares de su tarjeta de credito");
+
+        // Encapsulate Collection: no se modifica la lista desde afuera
+        paciente.getHistorialMedico().agregarConsulta(consulta);
     }
 
-    public double calcularValorFinalConsulta(double costoConsulta, int edadPaciente){
-        double valorARestar = 0;
-        if(edadPaciente>=65){
-            valorARestar = costoConsulta*0.25; //0.25 es el descuento para adultos mayores
+    // Rename Method (opcional): nombre mas descriptivo
+    public double calcularValorFinalConsulta(double costoConsulta, int edadPaciente) {
+        double descuento = calcularDescuentoPorEdad(costoConsulta, edadPaciente);
+        return costoConsulta - descuento;
+    }
+
+    private double calcularDescuentoPorEdad(double costoConsulta, int edadPaciente) {
+        if (edadPaciente >= SENIOR_AGE) {
+            return costoConsulta * SENIOR_DISCOUNT_RATE;
         }
-        return costoConsulta-valorARestar;
+        return NO_DISCOUNT;
     }
 
-    // se puede parametrizar (obtener...)
+    // Parameterize Method: una sola busqueda por nombre para evitar duplicacion
     public Paciente obtenerPaciente(String nombrePaciente) {
-        for(Paciente paciente : pacientes){
-            if (paciente.getNombre().equals(nombrePaciente))
-                return paciente;
-        }
-        return null;
+        return buscarPorNombre(pacientes, Paciente::getNombre, nombrePaciente);
     }
 
     public ServicioMedico obtenerServicioMedico(String nombreServicio) {
-        for(ServicioMedico servicioMedico : serviciosMedicos){
-            if (servicioMedico.getNombre().equals(nombreServicio))
-                return servicioMedico;
-        }
-        return null;
+        return buscarPorNombre(serviciosMedicos, ServicioMedico::getNombre, nombreServicio);
     }
 
     public Medico obtenerMedico(String nombreMedico) {
-        for(Medico medico : medicos){
-            if (medico.getNombre().equals(nombreMedico))
-                return medico;
+        return buscarPorNombre(medicos, Medico::getNombre, nombreMedico);
+    }
+
+    private <T> T buscarPorNombre(List<T> lista, Function<T, String> obtenerNombre, String nombre) {
+        for (T item : lista) {
+            if (obtenerNombre.apply(item).equals(nombre)) {
+                return item;
+            }
         }
         return null;
     }

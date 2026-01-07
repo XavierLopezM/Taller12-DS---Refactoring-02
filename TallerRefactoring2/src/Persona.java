@@ -1,4 +1,6 @@
 public class Persona {
+    private static final int MIN_AGE = 0;
+
     private String nombre;
     private int edad;
     private String genero;
@@ -7,12 +9,13 @@ public class Persona {
     private String correoElectronico;
 
     public Persona(String nombre, int edad, String genero, String direccion, String telefono, String correoElectronico) {
-        this.nombre = nombre;
-        this.edad = edad;
-        this.genero = genero;
-        this.direccion = direccion;
-        this.telefono = telefono;
-        this.correoElectronico = correoElectronico;
+        // Self Encapsulate Field: centraliza validaciones en setters
+        setNombre(nombre);
+        setEdad(edad);
+        setGenero(genero);
+        setDireccion(direccion);
+        setTelefono(telefono);
+        setCorreoElectronico(correoElectronico);
     }
 
     public String getNombre() {
@@ -28,6 +31,9 @@ public class Persona {
     }
 
     public void setEdad(int edad) {
+        if (edad < MIN_AGE) {
+            throw new IllegalArgumentException("La edad no puede ser menor a " + MIN_AGE);
+        }
         this.edad = edad;
     }
 

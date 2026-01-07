@@ -1,15 +1,18 @@
 public class ServicioMedico {
+    private static final double MIN_COST = 0.0;
+    private static final int MIN_DURATION_MINUTES = 0;
+
     private String nombre;
     private String descripcion;
     private double costo;
     private int duracion;
 
     public ServicioMedico(String nombre, String descripcion, double costo, int duracion) {
-        this.nombre = nombre;
-        this.descripcion = descripcion;
-        // Ojo que las dos asignaciones de abajo deben de tener logica de validacion en el setter, esos valores no pueden ser negativos
-        this.costo = costo;
-        this.duracion = duracion;
+        setNombre(nombre);
+        setDescripcion(descripcion);
+        // Validaciones centralizadas en setters (Self Encapsulate Field)
+        setCosto(costo);
+        setDuracion(duracion);
     }
 
     public String getNombre() {
@@ -33,9 +36,8 @@ public class ServicioMedico {
     }
 
     public void setCosto(double costo) {
-        if(costo<0){
-            System.out.println("El costo no puede ser menor a 0");
-            return;
+        if (costo < MIN_COST) {
+            throw new IllegalArgumentException("El costo no puede ser menor a " + MIN_COST);
         }
         this.costo = costo;
     }
@@ -45,7 +47,9 @@ public class ServicioMedico {
     }
 
     public void setDuracion(int duracion) {
-
+        if (duracion < MIN_DURATION_MINUTES) {
+            throw new IllegalArgumentException("La duracion no puede ser menor a " + MIN_DURATION_MINUTES);
+        }
         this.duracion = duracion;
     }
 }
